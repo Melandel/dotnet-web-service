@@ -1,0 +1,31 @@
+
+<Project>
+  <PropertyGroup>
+    <IsWindows>$([MSBuild]::IsOSPlatform('Windows'))</IsWindows>
+    <RepositoryRoot>$([System.IO.Path]::GetFullPath('$(MSBuildThisFileDirectory)..'))</RepositoryRoot>
+    <GitHookPath>$(RepositoryRoot)/.git/hooks/pre-commit</GitHookPath>
+	<ScriptFolderPath>./scripts/</ScriptFolderPath>
+    <ScriptName>UpdateAutoFileStructureInsideRootReadmeThenStageIt.cs</ScriptName>
+  </PropertyGroup>
+
+  <Target Name="CreatePreCommitHook" BeforeTargets="Build" Condition="!Exists('$(GitHookPath)')">
+    <MakeDir Directories="$(RepositoryRoot)/.git/hooks" />
+
+    <!-- Windows -->
+    <WriteLinesToFile
+      File="$(GitHookPath)"
+      Overwrite="true"
+      Condition="'$(IsWindows)' == 'True'"
+      Lines="#!/bin/sh%0Aset -e%0Apowershell.exe -NoProfile -ExecutionPolicy Bypass -Command &quot;Set-Location -LiteralPath '$(RepositoryRoot)'; dotnet run --file $(ScriptFolderPath)$(ScriptName); exit $LASTEXITCODE&quot;" />
+
+    <!-- Linux / macOS -->
+    <WriteLinesToFile
+      File="$(GitHookPath)"
+      Overwrite="true"
+      Condition="'$(IsWindows)' != 'True'"
+      Lines="#!/bin/sh%0Aset -e%0Acd &quot;$(RepositoryRoot)&quot;%0Adotnet run --file $(ScriptFolderPath)$(ScriptName)" />
+    <Exec Command="chmod +x &quot;$(GitHookPath)&quot;" Condition="'$(IsWindows)' != 'True'" />
+  </Target>
+</Project>
+
+
