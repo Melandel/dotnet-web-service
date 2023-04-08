@@ -8,4 +8,3 @@ static class HttpResponseMessageExtensionMethods
 	public static async Task<string> Render(this HttpResponseMessage httpResponseMessage)
 	=> await Concerns.HttpInteration.Integration.HttpResponseReading.RenderStatusCodeAndContentInsideHumanReadableLayout(httpResponseMessage);
 }
-
