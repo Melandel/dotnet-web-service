@@ -205,6 +205,7 @@ static void AppendChildren(IReadOnlyList<FolderNode> children, List<string> line
 	for (var i = 0; i < children.Count; i++)
 	{
 		var child = children[i];
+		var isFirst = i == 0;
 		var isLast = i == children.Count - 1;
 
 		var branch = isLast ? "└── " : "├── ";

@@ -5,7 +5,7 @@ using Mel.DotnetWebService.Tests.FearlessProgramming.CrossContextConcerns.TestCa
 using Microsoft.CodeAnalysis.CodeFixes;
 using Microsoft.CodeAnalysis.Diagnostics;
 
-namespace Mel.DotnetWebService.Tests.FearlessProgramming.TestData.TestCases;
+namespace Mel.DotnetWebService.Tests.FearlessProgramming.CrossContextTestData.TestCases;
 
 static class CodingStandardTestCases
 {

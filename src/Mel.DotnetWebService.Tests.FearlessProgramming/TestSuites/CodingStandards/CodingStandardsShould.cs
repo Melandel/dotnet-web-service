@@ -1,5 +1,3 @@
-using Mel.DotnetWebService.Tests.FearlessProgramming.TestData.TestCases;
-
 namespace Mel.DotnetWebService.Tests.FearlessProgramming.TestSuites.CodingStandards;
 
 class CodingStandardsShould
