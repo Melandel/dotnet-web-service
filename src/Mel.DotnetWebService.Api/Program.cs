@@ -8,6 +8,8 @@ app.MapOpenApi();
 
 app.MapCustomScalarApiReference();
 
+app.UseCustomRewriter();
+
 app.UseHttpsRedirection();
 
 app.UseAuthorization();
