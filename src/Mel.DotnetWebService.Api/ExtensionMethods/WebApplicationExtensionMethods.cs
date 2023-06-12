@@ -1,11 +1,20 @@
+using Asp.Versioning.ApiExplorer;
 using Scalar.AspNetCore;
 
 namespace Mel.DotnetWebService.Api.ExtensionMethods;
 
 static class WebApplicationExtensionMethods
 {
+	public static WebApplication MapCustomOpenApi(this WebApplication app)
+	{
+		app.MapOpenApi().WithDocumentPerVersion();
+		return app;
+	}
+
 	public static WebApplication MapCustomScalarApiReference(this WebApplication app)
 	{
+		var apiVersionDescriptionProvider = app.Services.GetRequiredService<IApiVersionDescriptionProvider>();
+
 		app.MapScalarApiReference(
 			CrossContextConcerns.ApiReferenceAndDocumentationInterface.Integration.AccessToUI.Route,
 			options =>
@@ -13,13 +22,22 @@ static class WebApplicationExtensionMethods
 				CrossContextConcerns.ApiReferenceAndDocumentationInterface.Integration.Title.Configure(options);
 				CrossContextConcerns.ApiReferenceAndDocumentationInterface.Integration.FeaturedClientLibraries.Configure(options);
 				CrossContextConcerns.ApiReferenceAndDocumentationInterface.Integration.DefaultHttpClient.Configure(options);
+				CrossContextConcerns.Versioning.Integration.ApiReferenceAndDocumentationInterface.AddDocumentForEachApiVersion(options, apiVersionDescriptionProvider);
 			});
+
 		return app;
 	}
 
 	public static WebApplication UseCustomRewriter(this WebApplication app)
 	{
 		app.UseRewriter(CrossContextConcerns.ApiReferenceAndDocumentationInterface.Integration.Routing.RewriteCommonlyUsedDefaultApiRoutePatternsIntoApiDocumentationUiRoute);
+		return app;
+	}
+
+	public static WebApplication UseCustomControllers(this WebApplication app)
+	{
+		app.MapControllers();
+
 		return app;
 	}
 }

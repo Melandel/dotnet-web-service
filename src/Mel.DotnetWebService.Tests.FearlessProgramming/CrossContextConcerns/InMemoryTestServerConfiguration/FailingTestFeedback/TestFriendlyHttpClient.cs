@@ -37,7 +37,7 @@ class TestFriendlyHttpClient : HttpClient
 		var routeName = KebabCaseParameterTransformer.RemoveAnyHttpVerbPrefix(controllerMethodName);
 
 		var requestUri = String.Format(
-			"api/{0}/{1}",
+			"api/v1/{0}/{1}",
 			KebabCaseConverter.Convert(typeof(TController).Name),
 			KebabCaseConverter.Convert(routeName));
 

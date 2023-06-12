@@ -1,10 +1,10 @@
 var builder = WebApplication.CreateBuilder(args);
 builder.Services.AddCustomControllers();
-builder.Services.AddCustomOpenApi();
+builder.Services.AddCustomApiVersioningAndCustomOpenApi();
 
 var app = builder.Build();
 
-app.MapOpenApi();
+app.MapCustomOpenApi();
 
 app.MapCustomScalarApiReference();
 
@@ -14,6 +14,6 @@ app.UseHttpsRedirection();
 
 app.UseAuthorization();
 
-app.MapControllers();
+app.UseCustomControllers();
 
 app.Run();
