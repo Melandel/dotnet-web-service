@@ -20,6 +20,37 @@ static class ControllerTestDoubles
 			_logger = logger;
 		}
 
+		public record RequestWithSomeEnumProperty(EnumArchetype.SomeEnum SomeEnum);
+		public record ResponseWithSomeEnumProperty(EnumArchetype.SomeEnum SomeEnum, string helloCity);
+		string HelloCity(EnumArchetype.SomeEnum someEnum) => DefinedOnlyInApiV1().Replace("world", someEnum.ToString());
+
+		[MapToApiVersion("1")]
+		[HttpGet, Route("{someEnum}")]
+		public ResponseWithSomeEnumProperty WithEnumInOutputFieldAndInRoute(EnumArchetype.SomeEnum someEnum)
+		=> someEnum switch
+		{
+			EnumArchetype.SomeEnum.TechnicalDefaultEnumValue => throw TestDataIntegrityException.GeneratedBy(GetType(), nameof(WithEnumInOutputFieldAndInRoute), $"Route parameter {nameof(EnumArchetype.SomeEnum)} is {EnumArchetype.SomeEnum.TechnicalDefaultEnumValue}"),
+			_ => new(someEnum, HelloCity(someEnum))
+		};
+
+		[MapToApiVersion("1")]
+		[HttpGet]
+		public ResponseWithSomeEnumProperty WithEnumInOutputFieldAndInQueryString([FromQuery]EnumArchetype.SomeEnum someEnum)
+		=> someEnum switch
+		{
+			EnumArchetype.SomeEnum.TechnicalDefaultEnumValue => throw TestDataIntegrityException.GeneratedBy(GetType(), nameof(WithEnumInOutputFieldAndInQueryString), $"Query string {nameof(EnumArchetype.SomeEnum)} is {EnumArchetype.SomeEnum.TechnicalDefaultEnumValue}"),
+			_ => new(someEnum, HelloCity(someEnum))
+		};
+
+		[MapToApiVersion("1")]
+		[HttpPost]
+		public ResponseWithSomeEnumProperty WithEnumInOutputFieldAndInRequestBody(RequestWithSomeEnumProperty payload)
+		=> payload switch
+		{
+			{ SomeEnum: EnumArchetype.SomeEnum.TechnicalDefaultEnumValue } => throw TestDataIntegrityException.GeneratedBy(GetType(), nameof(WithEnumInOutputFieldAndInRequestBody), $"Payload contains {nameof(EnumArchetype.SomeEnum)} {EnumArchetype.SomeEnum.TechnicalDefaultEnumValue}"),
+			_ => new(payload.SomeEnum, HelloCity(payload.SomeEnum))
+		};
+
 		[MapToApiVersion("3")]
 		[HttpGet]
 		public JsonResult GetHttpProblemTypeFromAnotherController() => new JsonResult(HttpProblemTypeProvider.GetDeveloperMistake());
