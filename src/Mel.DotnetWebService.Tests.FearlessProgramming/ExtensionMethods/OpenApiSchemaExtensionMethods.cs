@@ -11,4 +11,7 @@ static class OpenApiSchemaExtensionMethods
 		null => throw new InvalidOperationException(),
 		var example => example.GetValue<T>()
 	};
+
+	public static string[] GetEnumStringValues(this OpenApiSchema schema)
+	=> schema.Enum.Select(jsonNode => jsonNode.GetValue<string>()).ToArray();
 }

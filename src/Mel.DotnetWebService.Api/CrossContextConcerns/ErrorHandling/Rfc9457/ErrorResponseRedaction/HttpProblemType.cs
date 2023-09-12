@@ -30,7 +30,7 @@ public abstract record HttpProblemType
 		HttpStatusCode? recommendedHttpStatusCode,
 		string title,
 		string description,
-		HttpProblemTypeExtensionMember[] expectedExtensionMembers)
+		params HttpProblemTypeExtensionMember[] expectedExtensionMembers)
 	: this(
 		uri,
 		recommendedHttpStatusCode,
