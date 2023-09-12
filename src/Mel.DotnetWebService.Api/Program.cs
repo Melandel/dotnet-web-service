@@ -2,6 +2,7 @@ using Mel.DotnetWebService.CrossCuttingConcerns.DataValidity.ConstrainedTypes.Ru
 
 var builder = WebApplication.CreateBuilder(args);
 builder.Services.AddConstrainedTypes();
+builder.Services.AddCustomSerializationSettings();
 builder.Services.AddCustomControllers();
 builder.Services.AddCustomApiVersioningAndCustomOpenApi();
 builder.Services.AddCustomExceptionHandlingCompliantWithRfc9457();

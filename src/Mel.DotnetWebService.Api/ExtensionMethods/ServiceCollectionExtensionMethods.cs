@@ -13,6 +13,11 @@ static class ServiceCollectionExtensionMethods
 		return services;
 	}
 
+	public static IServiceCollection AddCustomSerializationSettings(this IServiceCollection services)
+	{
+		services.ConfigureOptions<Concerns.EnumsHandling.IntegerToEnumTypeProhibition.Serialization.ProhibitIntegerToEnumTypeSerializationAttribute>();
+		return services;
+	}
 	public static IServiceCollection AddCustomApiVersioningAndCustomOpenApi(this IServiceCollection services)
 	{
 		var apiVersioningBuilder = services.AddApiVersioning();
@@ -31,7 +36,9 @@ static class ServiceCollectionExtensionMethods
 			.ConfigureOptions<Concerns.ApiDescription.WebServiceMetadataDocumentation.ProvideWebServiceWithTitleAndDescription>()
 			.ConfigureOptions<Concerns.ApiDescription.DataExamples.AddExamplesToNativeValueTypeSchemas>()
 			.ConfigureOptions<Concerns.Versioning.ApiDescription.CreateOneDocumentForEachApiVersion>()
-			.ConfigureOpenApiForConstrainedTypes();
+			.ConfigureOpenApiForConstrainedTypes()
+			.ConfigureOptions<Concerns.EnumsHandling.ApiDescription.DescribeEnumTypesUsingStringsInsteadOfInts>()
+			.ConfigureOptions<Concerns.EnumsHandling.ApiDescription.RemoveTechnicalDefaultEnumValueFromDocumentedEnumValues>();
 
 #pragma warning restore AV0025 // Missing OpenAPI document description
 
