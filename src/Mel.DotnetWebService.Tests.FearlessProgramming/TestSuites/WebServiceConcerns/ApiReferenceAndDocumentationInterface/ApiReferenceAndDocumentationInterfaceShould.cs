@@ -1,11 +1,8 @@
 namespace Mel.DotnetWebService.Tests.FearlessProgramming.TestSuites.WebServiceConcerns.ApiReferenceAndDocumentationInterface;
 
-class ApiReferenceAndDocumentationInterfaceShould
+class ApiReferenceAndDocumentationInterfaceShould : TestSuiteUsingTestServer
 {
-	static readonly InMemoryTestServer TestServer;
-	static ApiReferenceAndDocumentationInterfaceShould() => TestServer = InMemoryTestServer.Create();
 	static readonly string DocumentationInterfaceUrl = Api.Concerns.ApiReferenceAndDocumentationInterface.Integration.AccessToUI.Route;
-
 	[Test]
 	public async Task Appear_Without_Error_When_Querying_DocumentationInterface_Url()
 	{
