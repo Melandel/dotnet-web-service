@@ -10,4 +10,12 @@ static class ServiceCollectionExtensionMethods
 
 		return services;
 	}
+
+	public static IServiceCollection AddCustomControllers(this IServiceCollection services)
+	{
+		services.AddControllers();
+		services.ConfigureOptions<Concerns.Routing.RouteNamingConvention.UseKebabCaseAsRouteNamingConvention>();
+
+		return services;
+	}
 }
