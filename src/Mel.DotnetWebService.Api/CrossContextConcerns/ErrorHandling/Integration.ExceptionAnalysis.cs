@@ -14,7 +14,7 @@ static partial class Integration
 				var someFormOfRequestId = System.Diagnostics.Activity.Current?.Id ?? httpContext.TraceIdentifier;
 				var someFormOfIdentifierForTheProblemOccurrence = new Uri(baseApiUrl, someFormOfRequestId);
 
-				var httpProblemTypeProvider = httpContext.RequestServices.GetRequiredService<Controllers.HttpProblemTypeProvider>();
+				var httpProblemTypeProvider = httpContext.RequestServices.GetRequiredService<Rfc9457.HttpProblemTypes.HttpProblemTypeProvider>();
 				var httpProblemType = httpProblemTypeProvider.GetDeveloperMistake();
 
 				var httpProblemOccurrence = HttpProblemOccurrence.FromDeveloperMistakeInThisApi(

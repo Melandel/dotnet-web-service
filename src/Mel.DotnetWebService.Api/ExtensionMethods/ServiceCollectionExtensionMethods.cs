@@ -61,7 +61,7 @@ static class ServiceCollectionExtensionMethods
 
 	public static IServiceCollection AddAccessToHttpProblemTypeProviderFromReceivingControllerAndErrorHandlingMiddleware(this IServiceCollection services)
 	{
-		services.AddScoped<Controllers.HttpProblemTypeProvider>();
+		services.AddScoped<CrossContextConcerns.ErrorHandling.Rfc9457.HttpProblemTypes.HttpProblemTypeProvider>();
 		services.AddHttpContextAccessor();
 		return services;
 	}
