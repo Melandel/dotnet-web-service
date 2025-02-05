@@ -1,7 +1,7 @@
-using Mel.DotnetWebService.CrossCuttingConcerns.DataValidity.ConstrainedTypes;
+using Mel.DotnetWebService.Api.CrossContextConcerns.ErrorHandling.Rfc9457.HttpProblemTypes;
 using Microsoft.AspNetCore.Mvc;
 
-namespace Mel.DotnetWebService.Api.Controllers;
+namespace Mel.DotnetWebService.Api;
 
 [ApiController]
 [CrossContextConcerns.ErrorHandling.Rfc9457.AccessToReceivingControllerContext.StoreReceivingControllerContextInsideHttpContext]
