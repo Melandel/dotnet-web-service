@@ -1,5 +1,5 @@
 using Asp.Versioning;
-using Mel.DotnetWebService.Api.Controllers;
+using Mel.DotnetWebService.Api;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Logging;
 using static Mel.DotnetWebService.Tests.FearlessProgramming.TestData.Archetypes.ClassArchetype;
@@ -18,7 +18,7 @@ static class ControllerTestDoubles
 		public StubbedEndpointsSpecificallyCreatedForTests(ILogger<StubbedEndpointsSpecificallyCreatedForTests> logger)
 		{
 			_logger = logger;
-			}
+		}
 
 		public enum CityName { TechnicalDefaultEnumValue = 0, Toulouse = 1, Bordeaux = 2, Paris = 3 };
 		public record RequestWithCityNameProperty(CityName CityName);
