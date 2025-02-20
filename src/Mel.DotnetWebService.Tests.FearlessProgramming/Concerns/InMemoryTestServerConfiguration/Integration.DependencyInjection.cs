@@ -1,3 +1,4 @@
+using System.Runtime.CompilerServices;
 using Microsoft.Extensions.DependencyInjection;
 
 namespace Mel.DotnetWebService.Tests.FearlessProgramming.Concerns.InMemoryTestServerConfiguration;
@@ -22,5 +23,18 @@ static partial class Integration
 
 			return services;
 		}
+
+		public static IServiceCollection AssertThatServiceIsNotInjected(
+			IServiceCollection services,
+			Type typeOfServiceThatShouldNotBeInjected,
+			string testThatRequiresTheAbsenceOfTheService,
+			[CallerFilePath] string callerFilePath = "",
+			[CallerMemberName] string callerMethodeName = "")
+		=> services switch
+		{
+			null => null,
+			_ when services.Any(serviceDescriptor => serviceDescriptor.ImplementationType == typeOfServiceThatShouldNotBeInjected) => throw TestDataIntegrityException.GeneratedBy(Path.GetFileNameWithoutExtension(callerFilePath), callerMethodeName, $"the service \"{typeOfServiceThatShouldNotBeInjected.FullName}\" must not be injected in order for test \"{testThatRequiresTheAbsenceOfTheService}()\" to be functional"),
+			_ => services
+		};
 	}
 }

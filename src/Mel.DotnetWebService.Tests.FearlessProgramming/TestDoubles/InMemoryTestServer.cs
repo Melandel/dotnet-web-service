@@ -1,40 +1,49 @@
+using Mel.DotnetWebService.Api.Concerns.ErrorHandling.ErrorResponseRedaction;
+using Mel.DotnetWebService.Tests.FearlessProgramming.Concerns.InMemoryTestServerConfiguration.FailingTestFeedback;
+using Mel.DotnetWebService.Tests.FearlessProgramming.TestSuites.WebServiceConcerns.ErrorHandling.Rfc9457;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
 
 namespace Mel.DotnetWebService.Tests.FearlessProgramming.TestDoubles;
 
-internal class InMemoryTestServer : WebApplicationFactory<Program>
+class InMemoryTestServer : WebApplicationFactory<Program>
 {
 	readonly Dictionary<string, List<HttpResponseMessage>> _httpResponseMessagesByTestId;
-	public TestFriendlyHttpClient HttpClient => CreateHttpClient();
-	InMemoryTestServer()
+	readonly DeploymentEnvironment _deploymentEnvironment;
+	readonly Lazy<HttpProblemType[]> _httpProblemTypes;
+	public TestFriendlyHttpClient HttpClient
+	=> Concerns.InMemoryTestServerConfiguration.Integration.FailingTestFeedback.CreateTestFriendlyHttpClient(
+		CreateDefaultClient(),
+		_httpResponseMessagesByTestId);
+
+	InMemoryTestServer(DeploymentEnvironment deploymentEnvironment)
 	{
 		_httpResponseMessagesByTestId = new Dictionary<string, List<HttpResponseMessage>>();
+		_deploymentEnvironment = deploymentEnvironment;
+		_httpProblemTypes = new Lazy<HttpProblemType[]>(() => Concerns.InMemoryTestServerConfiguration.Integration.ErrorHandling.QueryListOfHttpProblemTypes(HttpClient));
 	}
-
 	protected override IHost CreateHost(IHostBuilder builder)
 	{
 		builder
+			.UseEnvironment(_deploymentEnvironment.ToString())
 			.ConfigureLogging(logging => logging.ClearProviders())
-			.ConfigureServices(services => services.AddController<ControllerTestDoubles.StubbedEndpointsSpecificallyCreatedForTests>());
+			.ConfigureServices(services =>
+			{
+				services
+					.AddController<ControllerTestDoubles.StubbedEndpointsSpecificallyCreatedForTests>();
+
+				services
+					.AssertThatServiceIsNotInjected(
+						WebServiceShould.Implementent_Rfc9457.TypeOfServiceThatShouldNotBeInjected,
+						WebServiceShould.Implementent_Rfc9457.TestThatSpecificallyRequiresServiceNotInjected);
+			});
+
 		return base.CreateHost(builder);
 	}
 
-	public static InMemoryTestServer Create()
-	=> new InMemoryTestServer();
-
-	public TestFriendlyHttpClient CreateHttpClient()
-	{
-		var httpClient = CreateDefaultClient();
-
-		var httpResponseMessagesInvolvedInCurrentTest = new List<HttpResponseMessage>();
-		_httpResponseMessagesByTestId[TestContext.CurrentContext.Test.ID] = httpResponseMessagesInvolvedInCurrentTest;
-
-		return TestFriendlyHttpClient.ThatStoresHttpResponseMessages(
-			httpClient,
-			httpResponseMessagesInvolvedInCurrentTest);
-	}
+	public static InMemoryTestServer Create(DeploymentEnvironment deploymentEnvironment = DeploymentEnvironment.Production)
+	=> new InMemoryTestServer(deploymentEnvironment);
 
 	public async Task LogHttpResponseMessagesFrom(string testId)
 	{
@@ -46,4 +55,13 @@ internal class InMemoryTestServer : WebApplicationFactory<Program>
 			}
 		}
 	}
+
+	public IReadOnlyCollection<string> HttpProblemTypeRoutes
+	=> _httpProblemTypes.Value
+		.Select(httpProblemType => httpProblemType.Uri.ToString())
+		.ToArray();
+
+	public HttpProblemType GetHttpProblemTypeByName(string httpProblemTypeName)
+	=> _httpProblemTypes.Value
+		.Single(httpProblemType => httpProblemType.Uri.ToString().EndsWith(httpProblemTypeName));
 }
