@@ -1,4 +1,4 @@
-using Mel.DotnetWebService.Api.Concerns.ErrorHandling.ErrorResponseRedaction;
+using Mel.DotnetWebService.Api.Concerns.ErrorHandling.Rfc9457.ErrorResponseRedaction;
 using Mel.DotnetWebService.Tests.FearlessProgramming.Concerns.InMemoryTestServerConfiguration.ErrorHandling.Serialization;
 using Mel.DotnetWebService.Tests.FearlessProgramming.Concerns.InMemoryTestServerConfiguration.FailingTestFeedback;
 

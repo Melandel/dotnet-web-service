@@ -1,27 +1,36 @@
-using Mel.DotnetWebService.Api.Concerns.ErrorHandling.ErrorResponseRedaction;
+using System.Collections.Concurrent;
+using Mel.DotnetWebService.Api.Concerns.ErrorHandling.Rfc9457.ErrorResponseRedaction;
 using Mel.DotnetWebService.Tests.FearlessProgramming.Concerns.InMemoryTestServerConfiguration.FailingTestFeedback;
 using Mel.DotnetWebService.Tests.FearlessProgramming.TestSuites.WebServiceConcerns.ErrorHandling.Rfc9457;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
+using Microsoft.OpenApi;
 
 namespace Mel.DotnetWebService.Tests.FearlessProgramming.TestDoubles;
 
 class InMemoryTestServer : WebApplicationFactory<Program>
 {
-	readonly Dictionary<string, List<HttpResponseMessage>> _httpResponseMessagesByTestId;
+	readonly ConcurrentDictionary<string, List<HttpResponseMessage>> _httpResponseMessagesByTestId;
 	readonly DeploymentEnvironment _deploymentEnvironment;
 	readonly Lazy<HttpProblemType[]> _httpProblemTypes;
-	public TestFriendlyHttpClient HttpClient
-	=> Concerns.InMemoryTestServerConfiguration.Integration.FailingTestFeedback.CreateTestFriendlyHttpClient(
-		CreateDefaultClient(),
-		_httpResponseMessagesByTestId);
+	readonly Lazy<OpenApiDocument> _openApiDocument;
+	public OpenApiDocument OpenApiDocument => _openApiDocument.Value;
+	public TestFriendlyHttpClient HttpClient => CreateTestFriendlyHttpClient();
+
+	static InMemoryTestServer()
+	{
+		Concerns.ConstrainedTypes.Integration.TypesLoading.LoadConstrainedTypesFromExecutingAssemblyIfNecessary();
+	}
 
 	InMemoryTestServer(DeploymentEnvironment deploymentEnvironment)
 	{
-		_httpResponseMessagesByTestId = new Dictionary<string, List<HttpResponseMessage>>();
+		_httpResponseMessagesByTestId = new ConcurrentDictionary<string, List<HttpResponseMessage>>();
 		_deploymentEnvironment = deploymentEnvironment;
-		_httpProblemTypes = new Lazy<HttpProblemType[]>(() => Concerns.InMemoryTestServerConfiguration.Integration.ErrorHandling.QueryListOfHttpProblemTypes(HttpClient));
+
+		var testFriendlyHttpClient = CreateTestFriendlyHttpClient();
+		_httpProblemTypes = new Lazy<HttpProblemType[]>(() => Concerns.InMemoryTestServerConfiguration.Integration.ErrorHandling.QueryListOfHttpProblemTypes(testFriendlyHttpClient));
+		_openApiDocument = new Lazy<OpenApiDocument>(() => Concerns.InMemoryTestServerConfiguration.Integration.ApiDescription.QueryApiV1OpenApiDocument(testFriendlyHttpClient));
 	}
 	protected override IHost CreateHost(IHostBuilder builder)
 	{
@@ -45,6 +54,11 @@ class InMemoryTestServer : WebApplicationFactory<Program>
 	public static InMemoryTestServer Create(DeploymentEnvironment deploymentEnvironment = DeploymentEnvironment.Production)
 	=> new InMemoryTestServer(deploymentEnvironment);
 
+	TestFriendlyHttpClient CreateTestFriendlyHttpClient()
+	=> Concerns.InMemoryTestServerConfiguration.Integration.FailingTestFeedback.CreateTestFriendlyHttpClient(
+		CreateDefaultClient(),
+		_httpResponseMessagesByTestId);
+
 	public async Task LogHttpResponseMessagesFrom(string testId)
 	{
 		if (_httpResponseMessagesByTestId.Remove(testId, out var httpResponseMessagesInvolvedInTheTest))
@@ -64,4 +78,17 @@ class InMemoryTestServer : WebApplicationFactory<Program>
 	public HttpProblemType GetHttpProblemTypeByName(string httpProblemTypeName)
 	=> _httpProblemTypes.Value
 		.Single(httpProblemType => httpProblemType.Uri.ToString().EndsWith(httpProblemTypeName));
+
+	public OpenApiOperation GetRouteDocumentation<TController>(string controllerMethod, HttpMethod httpMethod)
+	=> GetRouteDocumentationFromDocumentPath<TController>(
+		$"/{TestFriendlyHttpClient.BuildRequestUri<TController>(controllerMethod)}",
+		httpMethod);
+
+	public OpenApiOperation GetRouteDocumentation<TController>(string controllerMethod, string routeSuffix, HttpMethod httpMethod)
+	=> GetRouteDocumentationFromDocumentPath<TController>(
+		$"/{TestFriendlyHttpClient.BuildRequestUri<TController>(controllerMethod)}{routeSuffix}",
+		httpMethod);
+
+	OpenApiOperation GetRouteDocumentationFromDocumentPath<TController>(string openApiDocumentPath, HttpMethod httpMethod)
+	=> OpenApiDocument.Paths[openApiDocumentPath].Operations[httpMethod];
 }

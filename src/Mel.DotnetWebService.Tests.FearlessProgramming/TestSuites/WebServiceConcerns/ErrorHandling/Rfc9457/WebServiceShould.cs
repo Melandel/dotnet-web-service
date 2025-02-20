@@ -1,6 +1,6 @@
 using System.Text;
 using Microsoft.AspNetCore.Mvc;
-using static Mel.DotnetWebService.Api.Concerns.ErrorHandling.ErrorResponseRedaction.HttpProblemTypeExtensionMember;
+using static Mel.DotnetWebService.Api.Concerns.ErrorHandling.Rfc9457.ErrorResponseRedaction.HttpProblemTypeExtensionMember;
 using static Mel.DotnetWebService.Tests.FearlessProgramming.TestDoubles.ControllerTestDoubles;
 
 namespace Mel.DotnetWebService.Tests.FearlessProgramming.TestSuites.WebServiceConcerns.ErrorHandling.Rfc9457;
@@ -10,30 +10,31 @@ class WebServiceShould : TestSuiteUsingTestServer
 	public class Implementent_Rfc9457
 	{
 		public const string TestThatSpecificallyRequiresServiceNotInjected = $"{nameof(WebServiceShould)}.{nameof(WebServiceShould.Implementent_Rfc9457)}.{nameof(WebServiceShould.Implementent_Rfc9457.On_Invalid_DependencyInjectionConfiguration)}";
-		public static readonly Type TypeOfServiceThatShouldNotBeInjected = typeof(ISomeService);
+		public static readonly Type TypeOfServiceThatShouldNotBeInjected = typeof(InterfaceArchetype.ISomeService);
 		[Test]
 		public void On_Invalid_DependencyInjectionConfiguration()
 		{
 			// Arrange
 			var controllerMethod = nameof(StubbedEndpointsSpecificallyCreatedForTests.CallSomeService);
-
-			// Act & Assert
-			Assert.That(async() =>
+			Func<Task> asyncFunc = async () =>
 			{
 				var httpResponse = await TestServer.HttpClient.GetAsync<StubbedEndpointsSpecificallyCreatedForTests>(controllerMethod);
-			// 👇 An exception is expected in the current test instead of a ProblemDetails.
-			//    Justification: one can observe that if InMemoryTestServer throws at this point
-			//      then the non-test server would actually return a ProblemDetail looking like the following:
-			//      {
-			//        "type": "https://tools.ietf.org/html/rfc9110#section-15.6.1",
-			//        "title": "System.InvalidOperationException",
-			//        "status": 500,
-			//        "detail": "No service for type [...] has been registered.",
-			//         ...
-			//      }
-			}, Throws.Exception
-				.AssignableTo<InvalidOperationException>()
-				.With.Message.EqualTo($"No service for type '{TypeOfServiceThatShouldNotBeInjected.FullName}' has been registered."));
+				// 👇 An exception is expected in the current test instead of a ProblemDetails.
+				//    Justification: one can observe that if InMemoryTestServer throws at this point
+				//      then the non-test server would actually return a ProblemDetail looking like the following:
+				//      {
+				//        "type": "https://tools.ietf.org/html/rfc9110#section-15.6.1",
+				//        "title": "System.InvalidOperationException",
+				//        "status": 500,
+				//        "detail": "No service for type [...] has been registered.",
+				//         ...
+				//      }
+			};
+			// Act & Assert
+			Assert.That(
+				asyncFunc,
+				Throws.Exception.AssignableTo<InvalidOperationException>()
+					.With.Message.EqualTo($"No service for type '{TypeOfServiceThatShouldNotBeInjected.FullName}' has been registered."));
 		}
 
 		[Test]
@@ -49,9 +50,8 @@ class WebServiceShould : TestSuiteUsingTestServer
 			using (Assert.EnterMultipleScope())
 			{
 				ProblemDetails problemDetails = null;
-				Assert.That(
-					async () => problemDetails = await httpResponse.ToResponseObject<ProblemDetails>(),
-					Throws.Nothing);
+				Func<Task> asyncFunc = async () => problemDetails = await httpResponse.ToResponseObject<ProblemDetails>();
+				Assert.That(asyncFunc, Throws.Nothing);
 
 				var developerMistake = TestServer.GetHttpProblemTypeByName("developer-mistake");
 				Assert.That(problemDetails.Type, Is.EqualTo(developerMistake.Uri.ToString()));
@@ -76,9 +76,8 @@ class WebServiceShould : TestSuiteUsingTestServer
 			using (Assert.EnterMultipleScope())
 			{
 				ProblemDetails problemDetails = null;
-				Assert.That(
-					async () => problemDetails = await httpResponse.ToResponseObject<ProblemDetails>(),
-					Throws.Nothing);
+				Func<Task> asyncFunc = async () => problemDetails = await httpResponse.ToResponseObject<ProblemDetails>();
+				Assert.That(asyncFunc, Throws.Nothing);
 				Assert.That(problemDetails.Type, Is.EqualTo("https://tools.ietf.org/html/rfc9110#section-15.5.1"));
 				Assert.That(problemDetails.Status, Is.EqualTo((int)HttpStatusCode.BadRequest));
 				Assert.That(problemDetails.Extensions, Does.ContainKey("errors"));
@@ -100,14 +99,57 @@ class WebServiceShould : TestSuiteUsingTestServer
 			using (Assert.EnterMultipleScope())
 			{
 				ProblemDetails problemDetails = null;
-				Assert.That(
-					async () => problemDetails = await httpResponse.ToResponseObject<ProblemDetails>(),
-					Throws.Nothing);
+				Func<Task> asyncFunc = async () => problemDetails = await httpResponse.ToResponseObject<ProblemDetails>();
+				Assert.That(asyncFunc, Throws.Nothing);
 				Assert.That(problemDetails.Type, Is.EqualTo("https://tools.ietf.org/html/rfc9110#section-15.5.1"));
 				Assert.That(problemDetails.Status, Is.EqualTo((int)HttpStatusCode.BadRequest));
 				Assert.That(problemDetails.Extensions, Does.ContainKey("errors"));
 				Assert.That(problemDetails.Extensions, Does.ContainKey("traceId"));
 			};
+		}
+
+		[Test]
+		public async Task On_ConstrainedType_Failed_String_Deserialization()
+		{
+			// Arrange
+			var controllerMethod = nameof(StubbedEndpointsSpecificallyCreatedForTests.NonEmptyGuidPassThrough);
+
+			// Act
+			var httpResponse = await TestServer.HttpClient.GetAsync<StubbedEndpointsSpecificallyCreatedForTests>(controllerMethod, "?nonEmptyGuid=00000000-0000-0000-0000-000000000000\"");
+
+			// Assert
+			using (Assert.EnterMultipleScope())
+			{
+				ProblemDetails problemDetails = null;
+				Func<Task> asyncFunc = async () => problemDetails = await httpResponse.ToResponseObject<ProblemDetails>();
+				Assert.That(asyncFunc, Throws.Nothing);
+				Assert.That(problemDetails.Type, Is.EqualTo("https://tools.ietf.org/html/rfc9110#section-15.5.1"));
+				Assert.That(problemDetails.Status, Is.EqualTo((int)HttpStatusCode.BadRequest));
+				Assert.That(problemDetails.Extensions, Does.ContainKey("errors"));
+				Assert.That(problemDetails.Extensions, Does.ContainKey("traceId"));
+			}
+		}
+
+		[Test]
+		public async Task On_ConstrainedType_Failed_Number_Deserialization()
+		{
+			// Arrange
+			var controllerMethod = nameof(StubbedEndpointsSpecificallyCreatedForTests.StrictlyPositiveIntPassThrough);
+
+			// Act
+			var httpResponse = await TestServer.HttpClient.GetAsync<StubbedEndpointsSpecificallyCreatedForTests>(controllerMethod, "?strictlyPostiveInt=0");
+
+			// Assert
+			using (Assert.EnterMultipleScope())
+			{
+				ProblemDetails problemDetails = null;
+				Func<Task> asyncFunc = async () => problemDetails = await httpResponse.ToResponseObject<ProblemDetails>();
+				Assert.That(asyncFunc, Throws.Nothing);
+				Assert.That(problemDetails.Type, Is.EqualTo("https://tools.ietf.org/html/rfc9110#section-15.5.1"));
+				Assert.That(problemDetails.Status, Is.EqualTo((int)HttpStatusCode.BadRequest));
+				Assert.That(problemDetails.Extensions, Does.ContainKey("errors"));
+				Assert.That(problemDetails.Extensions, Does.ContainKey("traceId"));
+			}
 		}
 	}
 
@@ -125,10 +167,8 @@ class WebServiceShould : TestSuiteUsingTestServer
 		using (Assert.EnterMultipleScope())
 		{
 			ProblemDetails problemDetails = null;
-			Assert.That(
-				async () => problemDetails = await httpResponse.ToResponseObject<ProblemDetails>(),
-				Throws.Nothing);
-
+			Func<Task> action = async () => problemDetails = await httpResponse.ToResponseObject<ProblemDetails>();
+			await Assert.DoesNotThrowAsync(action);
 			Assert.That(problemDetails, Is.Not.Null);
 
 			var responseContent = await httpResponse.GetContentAsString();
@@ -153,10 +193,8 @@ class WebServiceShould : TestSuiteUsingTestServer
 		using (Assert.EnterMultipleScope())
 		{
 			ProblemDetails problemDetails = null;
-			Assert.That(
-				async () => problemDetails = await httpResponse.ToResponseObject<ProblemDetails>(),
-				Throws.Nothing);
-
+			Func<Task> action = async () => problemDetails = await httpResponse.ToResponseObject<ProblemDetails>();
+			await Assert.DoesNotThrowAsync(action);
 			Assert.That(problemDetails, Is.Not.Null);
 
 			var responseContent = await httpResponse.GetContentAsString();

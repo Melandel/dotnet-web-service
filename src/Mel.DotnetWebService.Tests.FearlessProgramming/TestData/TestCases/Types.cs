@@ -1,9 +1,13 @@
 using System.Reflection;
+using Mel.DotnetWebService.CrossCuttingConcerns.DataValidity.ConstrainedTypes.Runtime;
 
 namespace Mel.DotnetWebService.Tests.FearlessProgramming.TestData.TestCases;
 
 class Types
 {
+	public static IReadOnlyCollection<Type> AllConcreteConstrainedTypes
+	=> _allConcreteConstrainedTypes.Value;
+
 	public static IReadOnlyCollection<Type> AllControllerTypesDefinedByOurOrganization
 	{
 		get
@@ -23,6 +27,28 @@ class Types
 			};
 		}
 	}
+
+	static readonly Lazy<IReadOnlyCollection<Type>> _allConcreteConstrainedTypes = new(
+		() =>
+		{
+			Concerns.ConstrainedTypes.Integration.TypesLoading.LoadConstrainedTypesFromExecutingAssemblyIfNecessary();
+
+			var types = _all_known_assemblies.Value
+				.Where(asmb => !asmb.FullName.StartsWith("System") && !asmb.FullName.StartsWith("Microsoft") && !asmb.FullName.StartsWith("netstandard"))
+				.Distinct()
+				.SelectMany(asmb =>
+				{
+						var v = asmb
+							.GetTypes()
+							.SelectMany(t => new[] { t }.Concat(t.GetNestedTypes()))
+							.Where(t => !t.IsAbstract && !t.IsGenericType && ConstrainedTypeInfos.Include(t));
+					return v;
+					})
+				.Distinct()
+				.ToNonEmptyHashSet();
+
+			return types;
+		});
 
 	static readonly Lazy<IReadOnlyCollection<Assembly>> _all_known_assemblies = new(
 		() => AppDomain.CurrentDomain.GetAssemblies()

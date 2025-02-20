@@ -5,7 +5,10 @@ static class ServiceCollectionExtensionMethods
 	public static IServiceCollection AddCustomControllers(this IServiceCollection services)
 	{
 		services.AddControllers();
-		services.ConfigureOptions<Concerns.Routing.RouteNamingConvention.UseKebabCaseAsRouteNamingConvention>();
+		services
+			.ConfigureOptions<Concerns.Routing.RouteNamingConvention.UseKebabCaseAsRouteNamingConvention>()
+			.ConfigureOptions<Concerns.DataValidity.ConstrainedTypes.ModelBinding.ProcessConstrainedTypesExactlyLikeTheirRootType>()
+			.ConfigureOptions<Concerns.DataValidity.ConstrainedTypes.Serialization.ProcessConstrainedTypesExactlyLikeTheirRootType>();
 
 		return services;
 	}
@@ -26,9 +29,19 @@ static class ServiceCollectionExtensionMethods
 
 		services
 			.ConfigureOptions<Concerns.ApiDescription.WebServiceMetadataDocumentation.ProvideWebServiceWithTitleAndDescription>()
-			.ConfigureOptions<Concerns.Versioning.ApiDescription.CreateOneDocumentForEachApiVersion>();
+			.ConfigureOptions<Concerns.ApiDescription.DataExamples.AddExamplesToNativeValueTypeSchemas>()
+			.ConfigureOptions<Concerns.Versioning.ApiDescription.CreateOneDocumentForEachApiVersion>()
+			.ConfigureOpenApiForConstrainedTypes();
+
 #pragma warning restore AV0025 // Missing OpenAPI document description
 
+		return services;
+	}
+
+	public static IServiceCollection ConfigureOpenApiForConstrainedTypes(this IServiceCollection services)
+	{
+		services.AddSingleton<Concerns.DataValidity.ConstrainedTypes.ApiDescription.ConstrainedTypeComponentNameProvider>();
+		services.ConfigureOptions<Concerns.DataValidity.ConstrainedTypes.ApiDescription.ProcessConstrainedTypesExactlyLikeTheirRootType>();
 		return services;
 	}
 
