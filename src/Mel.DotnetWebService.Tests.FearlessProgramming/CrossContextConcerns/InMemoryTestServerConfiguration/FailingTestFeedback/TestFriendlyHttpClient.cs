@@ -42,7 +42,7 @@ class TestFriendlyHttpClient
 	public async Task<HttpResponseMessage> PutAsync<TController>(string controllerMethodName, HttpContent content, CancellationToken cancellationToken) => await PutAsync(BuildRequestUri<TController>(controllerMethodName), content, cancellationToken);
 	public async Task<HttpResponseMessage> PutAsync<TController>(string controllerMethodName, string uriSuffix, HttpContent content) => await PutAsync($"{BuildRequestUri<TController>(controllerMethodName)}{uriSuffix}", content);
 	public async Task<HttpResponseMessage> PutAsync<TController>(string controllerMethodName, string uriSuffix, HttpContent content, CancellationToken cancellationToken) => await PutAsync($"{BuildRequestUri<TController>(controllerMethodName)}{uriSuffix}", content, cancellationToken);
-	static string BuildRequestUri<TController>(string controllerMethodName)
+	public static string BuildRequestUri<TController>(string controllerMethodName)
 	{
 		var routeName = KebabCaseParameterTransformer.RemoveAnyHttpVerbPrefix(controllerMethodName);
 

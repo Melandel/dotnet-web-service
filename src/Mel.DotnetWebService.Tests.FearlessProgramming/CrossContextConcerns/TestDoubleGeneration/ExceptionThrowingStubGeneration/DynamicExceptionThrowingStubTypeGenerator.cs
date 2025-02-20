@@ -1,0 +1,7 @@
+namespace Mel.DotnetWebService.Tests.FearlessProgramming.CrossContextConcerns.TestDoubleGeneration.ExceptionThrowingStubGeneration;
+
+class DynamicExceptionThrowingStubTypeGenerator
+{
+	public static Type GenerateConcreteTypeImplementing(Type interfaceType)
+	=> ExceptionThrowingStubGeneratorUsingReflectionEmit.GenerateConcreteTypeImplementing(interfaceType);
+}

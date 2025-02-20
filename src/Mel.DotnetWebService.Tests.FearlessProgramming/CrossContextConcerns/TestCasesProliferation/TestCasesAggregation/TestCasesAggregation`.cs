@@ -21,6 +21,34 @@ public class TestCasesAggregation<TTestCase> where TTestCase : class
 		return new(testCasesAggregations.SelectMany(agg => (TestCaseReturnedByAProperty<TTestCase>[])agg));
 	}
 
+	public void ParallelForEach(Action<TTestCase, string> unitaryTest, [CallerFilePath] string testFilePath = "", [CallerMemberName] string testMethodName = "")
+	{
+		var parentDirectoryName = Path.GetDirectoryName(testFilePath);
+		var grandParentDirectoryName = Path.GetDirectoryName(parentDirectoryName);
+		var testPath = $"{Path.GetFileName(grandParentDirectoryName)}/{Path.GetFileName(parentDirectoryName)}/{Path.GetFileNameWithoutExtension(testFilePath)}.{testMethodName}";
+
+		Parallel.ForEach(_aggregatedTestCases, testCaseReturnedByAProperty =>
+		{
+			var (testCase, failingTestMessage) = testCaseReturnedByAProperty;
+			var failedTestFeedback = $"{testPath}():{Environment.NewLine}{failingTestMessage}";
+			try
+			{
+				using (Assert.EnterMultipleScope())
+				{
+					unitaryTest.Invoke(testCase, failedTestFeedback);
+				}
+			}
+			catch (Exception ex)
+			{
+				if (!ex.Message.Contains(failedTestFeedback))
+				{
+					ex.SuffixMessageWith(failedTestFeedback);
+				}
+				throw;
+			}
+		});
+	}
+
 	public async Task ParallelForEachAsync(Func<TTestCase, string, CancellationToken, ValueTask> unitaryTest, [CallerFilePath] string testFilePath = "", [CallerMemberName] string testMethodName = "")
 	{
 		var parentDirectoryName = Path.GetDirectoryName(testFilePath);

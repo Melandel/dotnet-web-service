@@ -1,5 +1,5 @@
 using System.Net;
-using Mel.DotnetWebService.Api.CrossContextConcerns.ErrorHandling.ErrorResponseRedaction;
+using Mel.DotnetWebService.Api.CrossContextConcerns.ErrorHandling.Rfc9457.ErrorResponseRedaction;
 
 namespace Mel.DotnetWebService.Api.CrossContextConcerns.ErrorHandling;
 

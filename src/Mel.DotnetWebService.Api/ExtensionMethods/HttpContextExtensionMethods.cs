@@ -1,4 +1,4 @@
-using Mel.DotnetWebService.Api.CrossContextConcerns.ErrorHandling.ErrorResponseRedaction;
+using Mel.DotnetWebService.Api.CrossContextConcerns.ErrorHandling.Rfc9457.ErrorResponseRedaction;
 using Microsoft.AspNetCore.Mvc;
 
 namespace Mel.DotnetWebService.Api.ExtensionMethods;

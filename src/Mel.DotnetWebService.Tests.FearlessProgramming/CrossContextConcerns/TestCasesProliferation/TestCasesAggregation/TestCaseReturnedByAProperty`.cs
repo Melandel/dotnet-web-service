@@ -18,6 +18,6 @@ public class TestCaseReturnedByAProperty<TTestCase> where TTestCase : class
 	public void Deconstruct(out TTestCase testCase, out string failingTestMessage)
 	{
 		testCase = TestCase;
-		failingTestMessage = $"{typeof(TTestCase).FullName} within {PropertyName} has failed:{Environment.NewLine}{TestCase}";
+		failingTestMessage = $"{typeof(TTestCase).GetName()} within {PropertyName} has failed:{Environment.NewLine}{TestCase.GetStringRepresentation(indent: true)}";
 	}
 }
