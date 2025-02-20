@@ -43,7 +43,7 @@ static class WebApplicationExtensionMethods
 
 	public static WebApplication UseCustomExceptionHandlingCompliantWithRfc9457(this WebApplication app)
 	{
-		app.UseMiddleware<CrossContextConcerns.ErrorHandling.ErrorResponseRedaction.ReturnProblemDetailsWhenExceptionIsThrown>();
+		app.UseMiddleware<CrossContextConcerns.ErrorHandling.Rfc9457.ErrorResponseRedaction.ReturnProblemDetailsWhenExceptionIsThrown>();
 		return app;
 	}
 }

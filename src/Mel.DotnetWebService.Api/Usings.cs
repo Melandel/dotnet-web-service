@@ -1,2 +1,3 @@
-global using Mel.DotnetWebService.Api.CrossContextConcerns.ErrorHandling.Exceptions;
+global using Mel.DotnetWebService.CrossCuttingConcerns.ErrorHandling;
+global using Mel.DotnetWebService.CrossCuttingConcerns.ExtensionMethods;
 global using Mel.DotnetWebService.Api.ExtensionMethods;
