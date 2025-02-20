@@ -1,20 +1,31 @@
-using Mel.DotnetWebService.Api.Concerns.ErrorHandling.ErrorResponseRedaction;
+using System.Collections.Concurrent;
+using Mel.DotnetWebService.Api.Concerns.ErrorHandling.Rfc9457.ErrorResponseRedaction;
+using Mel.DotnetWebService.Tests.FearlessProgramming.Concerns.ConstrainedTypesLoading;
 using Mel.DotnetWebService.Tests.FearlessProgramming.TestSuites.WebServiceConcerns.ErrorHandling.Rfc9457;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
+using Microsoft.OpenApi;
 
 namespace Mel.DotnetWebService.Tests.FearlessProgramming.TestDoubles;
 
 class InMemoryTestServer : WebApplicationFactory<Program>
 {
-	readonly Dictionary<string, List<HttpResponseMessage>> _httpResponseMessagesByTestId;
+	readonly ConcurrentDictionary<string, List<HttpResponseMessage>> _httpResponseMessagesByTestId;
 	readonly DeploymentEnvironment _deploymentEnvironment;
 	readonly Lazy<HttpProblemTypeArchetype.Deserializable[]> _httpProblemTypes;
+	readonly Lazy<OpenApiDocument> _openApiDocument;
 	public TestFriendlyHttpClient HttpClient => CreateHttpClient();
+	public OpenApiDocument OpenApiDocument => _openApiDocument.Value;
+
+	static InMemoryTestServer()
+	{
+		ConstrainedTypesLoader.LoadConstrainedTypesFromExecutingAssemblyIfNecessary();
+	}
+
 	InMemoryTestServer(DeploymentEnvironment deploymentEnvironment)
 	{
-		_httpResponseMessagesByTestId = new Dictionary<string, List<HttpResponseMessage>>();
+		_httpResponseMessagesByTestId = new ConcurrentDictionary<string, List<HttpResponseMessage>>();
 		_deploymentEnvironment = deploymentEnvironment;
 		_httpProblemTypes = new Lazy<HttpProblemTypeArchetype.Deserializable[]>(() =>
 		{
@@ -25,6 +36,18 @@ class InMemoryTestServer : WebApplicationFactory<Program>
 				.GetAwaiter()
 				.GetResult();
 			return httpProblemTypes;
+		});
+		_openApiDocument = new Lazy<OpenApiDocument>(() =>
+		{
+			var documentAsHttpResponse = HttpClient.GetAsync("/openapi/v1.json")
+				.GetAwaiter()
+				.GetResult();
+			using var documentAsStream = documentAsHttpResponse.Content.ReadAsStream();
+			var document = OpenApiDocument.LoadAsync(documentAsStream)
+				.GetAwaiter()
+				.GetResult();
+
+			return document.Document ?? throw new InvalidOperationException("Failed to parse OpenAPI document.");
 		});
 	}
 	protected override IHost CreateHost(IHostBuilder builder)
@@ -54,7 +77,7 @@ class InMemoryTestServer : WebApplicationFactory<Program>
 		var httpClient = CreateDefaultClient();
 
 		var httpResponseMessagesInvolvedInCurrentTest = new List<HttpResponseMessage>();
-		_httpResponseMessagesByTestId[TestContext.CurrentContext.Test.ID] = httpResponseMessagesInvolvedInCurrentTest;
+		_httpResponseMessagesByTestId.TryAdd(TestContext.CurrentContext.Test.ID, httpResponseMessagesInvolvedInCurrentTest);
 
 		return TestFriendlyHttpClient.ThatStoresHttpResponseMessages(
 			httpClient,
@@ -80,4 +103,17 @@ class InMemoryTestServer : WebApplicationFactory<Program>
 	public HttpProblemType GetHttpProblemTypeByName(string httpProblemTypeName)
 	=> _httpProblemTypes.Value
 		.Single(httpProblemType => httpProblemType.Uri.ToString().EndsWith(httpProblemTypeName));
+
+	public OpenApiOperation GetRouteDocumentation<TController>(string controllerMethod, HttpMethod httpMethod)
+	=> GetRouteDocumentationFromDocumentPath<TController>(
+		$"/{TestFriendlyHttpClient.BuildRequestUri<TController>(controllerMethod)}",
+		httpMethod);
+
+	public OpenApiOperation GetRouteDocumentation<TController>(string controllerMethod, string routeSuffix, HttpMethod httpMethod)
+	=> GetRouteDocumentationFromDocumentPath<TController>(
+		$"/{TestFriendlyHttpClient.BuildRequestUri<TController>(controllerMethod)}{routeSuffix}",
+		httpMethod);
+
+	OpenApiOperation GetRouteDocumentationFromDocumentPath<TController>(string openApiDocumentPath, HttpMethod httpMethod)
+	=> OpenApiDocument.Paths[openApiDocumentPath].Operations[httpMethod];
 }
