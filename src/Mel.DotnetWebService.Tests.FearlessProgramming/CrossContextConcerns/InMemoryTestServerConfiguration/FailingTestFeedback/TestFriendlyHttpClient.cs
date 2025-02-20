@@ -24,14 +24,24 @@ class TestFriendlyHttpClient : HttpClient
 
 	public async Task<HttpResponseMessage> DeleteAsync<TController>(string controllerMethodName) => await DeleteAsync(BuildRequestUri<TController>(controllerMethodName));
 	public async Task<HttpResponseMessage> DeleteAsync<TController>(string controllerMethodName, CancellationToken cancellationToken) => await DeleteAsync(BuildRequestUri<TController>(controllerMethodName), cancellationToken);
+	public async Task<HttpResponseMessage> DeleteAsync<TController>(string controllerMethodName, string uriSuffix) => await DeleteAsync($"{BuildRequestUri<TController>(controllerMethodName)}{uriSuffix}");
+	public async Task<HttpResponseMessage> DeleteAsync<TController>(string controllerMethodName, string uriSuffix, CancellationToken cancellationToken) => await DeleteAsync($"{BuildRequestUri<TController>(controllerMethodName)}{uriSuffix}", cancellationToken);
 	public async Task<HttpResponseMessage> GetAsync<TController>(string controllerMethodName) => await GetAsync(BuildRequestUri<TController>(controllerMethodName));
 	public async Task<HttpResponseMessage> GetAsync<TController>(string controllerMethodName, CancellationToken cancellationToken) => await GetAsync(BuildRequestUri<TController>(controllerMethodName), cancellationToken);
+	public async Task<HttpResponseMessage> GetAsync<TController>(string controllerMethodName, string uriSuffix) => await GetAsync($"{BuildRequestUri<TController>(controllerMethodName)}{uriSuffix}");
+	public async Task<HttpResponseMessage> GetAsync<TController>(string controllerMethodName, string uriSuffix, CancellationToken cancellationToken) => await GetAsync($"{BuildRequestUri<TController>(controllerMethodName)}{uriSuffix}", cancellationToken);
 	public async Task<HttpResponseMessage> PatchAsync<TController>(string controllerMethodName, HttpContent content) => await PatchAsync(BuildRequestUri<TController>(controllerMethodName), content);
 	public async Task<HttpResponseMessage> PatchAsync<TController>(string controllerMethodName, HttpContent content, CancellationToken cancellationToken) => await PatchAsync(BuildRequestUri<TController>(controllerMethodName), content, cancellationToken);
+	public async Task<HttpResponseMessage> PatchAsync<TController>(string controllerMethodName, string uriSuffix, HttpContent content) => await PatchAsync($"{BuildRequestUri<TController>(controllerMethodName)}{uriSuffix}", content);
+	public async Task<HttpResponseMessage> PatchAsync<TController>(string controllerMethodName, string uriSuffix, HttpContent content, CancellationToken cancellationToken) => await PatchAsync($"{BuildRequestUri<TController>(controllerMethodName)}{uriSuffix}", content, cancellationToken);
 	public async Task<HttpResponseMessage> PostAsync<TController>(string controllerMethodName, HttpContent content) => await PostAsync(BuildRequestUri<TController>(controllerMethodName), content);
 	public async Task<HttpResponseMessage> PostAsync<TController>(string controllerMethodName, HttpContent content, CancellationToken cancellationToken) => await PostAsync(BuildRequestUri<TController>(controllerMethodName), content, cancellationToken);
+	public async Task<HttpResponseMessage> PostAsync<TController>(string controllerMethodName, string uriSuffix, HttpContent content) => await PostAsync($"{BuildRequestUri<TController>(controllerMethodName)}{uriSuffix}", content);
+	public async Task<HttpResponseMessage> PostAsync<TController>(string controllerMethodName, string uriSuffix, HttpContent content, CancellationToken cancellationToken) => await PostAsync($"{BuildRequestUri<TController>(controllerMethodName)}{uriSuffix}", content, cancellationToken);
 	public async Task<HttpResponseMessage> PutAsync<TController>(string controllerMethodName, HttpContent content) => await PutAsync(BuildRequestUri<TController>(controllerMethodName), content);
 	public async Task<HttpResponseMessage> PutAsync<TController>(string controllerMethodName, HttpContent content, CancellationToken cancellationToken) => await PutAsync(BuildRequestUri<TController>(controllerMethodName), content, cancellationToken);
+	public async Task<HttpResponseMessage> PutAsync<TController>(string controllerMethodName, string uriSuffix, HttpContent content) => await PutAsync($"{BuildRequestUri<TController>(controllerMethodName)}{uriSuffix}", content);
+	public async Task<HttpResponseMessage> PutAsync<TController>(string controllerMethodName, string uriSuffix, HttpContent content, CancellationToken cancellationToken) => await PutAsync($"{BuildRequestUri<TController>(controllerMethodName)}{uriSuffix}", content, cancellationToken);
 	static string BuildRequestUri<TController>(string controllerMethodName)
 	{
 		var routeName = KebabCaseParameterTransformer.RemoveAnyHttpVerbPrefix(controllerMethodName);
@@ -43,7 +53,6 @@ class TestFriendlyHttpClient : HttpClient
 
 		return requestUri;
 	}
-
 	public new async Task<HttpResponseMessage> DeleteAsync(Uri requestUri)                                         => _keepTraceOf(await _httpClient.DeleteAsync(requestUri));
 	public new async Task<HttpResponseMessage> DeleteAsync(string requestUri, CancellationToken cancellationToken) => _keepTraceOf(await _httpClient.DeleteAsync(requestUri, cancellationToken));
 	public new async Task<HttpResponseMessage> DeleteAsync(string requestUri)                                      => _keepTraceOf(await _httpClient.DeleteAsync(requestUri));

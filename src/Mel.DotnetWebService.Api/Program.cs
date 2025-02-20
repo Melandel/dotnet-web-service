@@ -1,8 +1,11 @@
 var builder = WebApplication.CreateBuilder(args);
 builder.Services.AddCustomControllers();
 builder.Services.AddCustomApiVersioningAndCustomOpenApi();
+builder.Services.AddCustomExceptionHandlingCompliantWithRfc9457();
 
 var app = builder.Build();
+
+app.UseCustomExceptionHandlingCompliantWithRfc9457();
 
 app.MapCustomOpenApi();
 
