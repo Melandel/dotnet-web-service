@@ -1,8 +1,10 @@
 using System.Collections.Concurrent;
 using Mel.DotnetWebService.Api.Concerns.ErrorHandling.Rfc9457.ErrorResponseRedaction;
 using Mel.DotnetWebService.Tests.FearlessProgramming.Concerns.ConstrainedTypesLoading;
+using Mel.DotnetWebService.CrossCuttingConcerns.Configurability;
 using Mel.DotnetWebService.Tests.FearlessProgramming.TestSuites.WebServiceConcerns.ErrorHandling.Rfc9457;
 using Microsoft.AspNetCore.Mvc.Testing;
+using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
 using Microsoft.OpenApi;
@@ -12,7 +14,7 @@ namespace Mel.DotnetWebService.Tests.FearlessProgramming.TestDoubles;
 class InMemoryTestServer : WebApplicationFactory<Program>
 {
 	readonly ConcurrentDictionary<string, List<HttpResponseMessage>> _httpResponseMessagesByTestId;
-	readonly DeploymentEnvironment _deploymentEnvironment;
+	readonly Dictionary<string, string> _configurationSettingsOverwrite;
 	readonly Lazy<HttpProblemTypeArchetype.Deserializable[]> _httpProblemTypes;
 	readonly Lazy<OpenApiDocument> _openApiDocument;
 	public TestFriendlyHttpClient HttpClient => CreateHttpClient();
@@ -23,10 +25,10 @@ class InMemoryTestServer : WebApplicationFactory<Program>
 		ConstrainedTypesLoader.LoadConstrainedTypesFromExecutingAssemblyIfNecessary();
 	}
 
-	InMemoryTestServer(DeploymentEnvironment deploymentEnvironment)
+	InMemoryTestServer(Dictionary<string, string> configurationSettingsOverwrite)
 	{
 		_httpResponseMessagesByTestId = new ConcurrentDictionary<string, List<HttpResponseMessage>>();
-		_deploymentEnvironment = deploymentEnvironment;
+		_configurationSettingsOverwrite = configurationSettingsOverwrite;
 		_httpProblemTypes = new Lazy<HttpProblemTypeArchetype.Deserializable[]>(() =>
 		{
 			var httpProblemTypesAsHttpResponse = HttpClient.GetAsync("api/v1/http-problem-types")
@@ -53,7 +55,7 @@ class InMemoryTestServer : WebApplicationFactory<Program>
 	protected override IHost CreateHost(IHostBuilder builder)
 	{
 		builder
-			.UseEnvironment(_deploymentEnvironment.ToString())
+			.ConfigureHostConfiguration(config => config.AddInMemoryCollection(_configurationSettingsOverwrite))
 			.ConfigureLogging(logging => logging.ClearProviders())
 			.ConfigureServices(services =>
 			{
@@ -69,8 +71,28 @@ class InMemoryTestServer : WebApplicationFactory<Program>
 		return base.CreateHost(builder);
 	}
 
-	public static InMemoryTestServer Create(DeploymentEnvironment deploymentEnvironment = DeploymentEnvironment.Production)
-	=> new InMemoryTestServer(deploymentEnvironment);
+	public static InMemoryTestServer Create(DeploymentEnvironment hostEnvironment = null, Dictionary<string, string> fullConfigurationSettings = null)
+	=> new InMemoryTestServer(BuildConfigurationSettingsOverwrite(hostEnvironment, fullConfigurationSettings));
+
+	static Dictionary<string, string> BuildConfigurationSettingsOverwrite(DeploymentEnvironment hostEnvironment, Dictionary<string, string> fullConfigurationSettings)
+	{
+		var configurationSettingsOverwrite = new Dictionary<string, string>
+		{
+			{ DeploymentEnvironment.ConfigurationSettingKey, hostEnvironment ?? DeploymentEnvironment.Production }
+		};
+
+		if (fullConfigurationSettings is not null)
+		{
+			configurationSettingsOverwrite.Add(nameof(ConfigurationSettingsResolutionStatus), ConfigurationSettingsResolutionStatus.FullyResolved);
+
+			foreach (var kvp in fullConfigurationSettings)
+			{
+				configurationSettingsOverwrite.Add(kvp.Key, kvp.Value);
+			}
+		}
+
+		return configurationSettingsOverwrite;
+	}
 
 	public TestFriendlyHttpClient CreateHttpClient()
 	{
