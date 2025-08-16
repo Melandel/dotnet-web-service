@@ -17,6 +17,5 @@ global using Regenerate = Mel.DotnetWebService.Tests.FearlessProgramming.CrossCo
 global using Mel.DotnetWebService.Tests.FearlessProgramming.CrossContextTestData.TestCases;
 global using Mel.DotnetWebService.Tests.FearlessProgramming.CrossContextTestDoubles;
 global using NUnit.Framework;
-global using Mel.DotnetWebService.Tests.FearlessProgramming.CrossContextConcerns.DeploymentEnvironmentsAwareness;
 global using TestAttribute = Mel.DotnetWebService.Tests.FearlessProgramming.NUnitCustomizations.Attributes.TestAttribute;
 global using RetryAttribute = Mel.DotnetWebService.Tests.FearlessProgramming.NUnitCustomizations.Attributes.RetryAttribute;
