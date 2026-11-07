@@ -1,5 +1,4 @@
-using Newtonsoft.Json;
-using Newtonsoft.Json.Linq;
+using System.Text.Json;
 
 namespace Mel.DotnetWebService.Tests.FearlessProgramming.CrossContextConcerns.HttpInteration;
 
@@ -7,6 +6,8 @@ static partial class Integration
 {
 	public static class HttpResponseReading
 	{
+		static readonly JsonSerializerOptions SerializerOptionsWithIndentation = new JsonSerializerOptions { WriteIndented = true };
+
 		public static async Task<string> ExtractContentAsString(HttpResponseMessage httpResponseMessage)
 		=> await httpResponseMessage.Content.ReadAsStringAsync();
 
@@ -40,7 +41,8 @@ static partial class Integration
 		{
 			try
 			{
-				return JValue.Parse(response).ToString(Formatting.Indented);
+				using var json = JsonDocument.Parse(response);
+				return System.Text.Json.JsonSerializer.Serialize(json.RootElement, SerializerOptionsWithIndentation);
 			}
 			catch
 			{
