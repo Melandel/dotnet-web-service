@@ -1,4 +1,4 @@
-namespace Mel.DotnetWebService.Tests.FearlessProgramming.TestDoubles;
+namespace Mel.DotnetWebService.Tests.FearlessProgramming.CrossContextTestDoubles;
 
 internal class TestFriendlyHttpClient
 {

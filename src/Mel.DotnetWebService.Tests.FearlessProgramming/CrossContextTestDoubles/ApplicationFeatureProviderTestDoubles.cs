@@ -2,7 +2,7 @@ using System.Reflection;
 using Microsoft.AspNetCore.Mvc.ApplicationParts;
 using Microsoft.AspNetCore.Mvc.Controllers;
 
-namespace Mel.DotnetWebService.Tests.FearlessProgramming.TestDoubles;
+namespace Mel.DotnetWebService.Tests.FearlessProgramming.CrossContextTestDoubles;
 
 class ApplicationFeatureProviderThatAddsController<TController> : IApplicationFeatureProvider<ControllerFeature>
 {

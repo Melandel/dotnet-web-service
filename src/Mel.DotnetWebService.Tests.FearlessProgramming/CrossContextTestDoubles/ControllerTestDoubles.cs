@@ -1,7 +1,7 @@
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Logging;
 
-namespace Mel.DotnetWebService.Tests.FearlessProgramming.TestDoubles;
+namespace Mel.DotnetWebService.Tests.FearlessProgramming.CrossContextTestDoubles;
 
 static class ControllerTestDoubles
 {
@@ -9,7 +9,7 @@ static class ControllerTestDoubles
 	[Route("[controller]")]
 	public class StubbedEndpointsSpecificallyCreatedForTests : ControllerBase
 	{
-		private readonly ILogger<StubbedEndpointsSpecificallyCreatedForTests> _logger;
+		readonly ILogger<StubbedEndpointsSpecificallyCreatedForTests> _logger;
 
 		public StubbedEndpointsSpecificallyCreatedForTests(ILogger<StubbedEndpointsSpecificallyCreatedForTests> logger)
 		{
