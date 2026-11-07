@@ -1,6 +1,6 @@
 namespace Mel.DotnetWebService.Tests.FearlessProgramming.ExtensionMethods;
 
-public static class HttpResponseMessageExtensionMethods
+static class HttpResponseMessageExtensionMethods
 {
 	public static async Task<string> GetContentAsString(this HttpResponseMessage httpResponseMessage)
 	=> await Concerns.HttpInteration.Integration.HttpResponseReading.ExtractContentAsString(httpResponseMessage);
