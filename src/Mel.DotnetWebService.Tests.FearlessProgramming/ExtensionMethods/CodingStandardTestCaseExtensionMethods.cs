@@ -20,6 +20,14 @@ static class CodingStandardTestCaseExtensionMethods
 		{
 			test.ExpectedDiagnostics.Add(testCase.ExpectedDiagnosticResult.Value);
 		}
+		test.TestState.AnalyzerConfigFiles.Add(("/.editorconfig", """
+            root = true
+
+            [*.cs]
+            indent_style = tab
+            indent_size = 4
+            tab_width = 4
+            """));
 		return test;
 	}
 }
