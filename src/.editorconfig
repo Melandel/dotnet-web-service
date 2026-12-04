@@ -11,6 +11,12 @@ charset = utf-8
 indent_size = tab
 insert_final_newline = true
 ###############################
+# CRAFT Coding Standards      #
+###############################
+# IDE0290: Use primary constructor
+dotnet_diagnostic.IDE0290.severity = none
+
+###############################
 # .NET Coding Conventions     #
 ###############################
 [*.{cs,vb}]
